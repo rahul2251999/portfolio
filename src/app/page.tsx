@@ -6,14 +6,16 @@ import Overlay from "@/components/Overlay";
 import Projects from "@/components/Projects";
 import { About } from "@/components/About";
 import { Skills } from "@/components/Skills";
-import { TimelineDemo } from "@/components/TimelineDemo";
+import { Experience } from "@/components/Experience";
 import { Contact } from "@/components/Contact";
 import { NavBarDemo } from "@/components/NavBarDemo";
 import { Logo } from "@/components/Logo";
 import { LoadingBreadcrumb } from "@/components/ui/animated-loading-svg-text-shimmer";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
-import TechMarquee from "@/components/TechMarquee";
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource-variable/manrope";
+import styles from "@/components/portfolio.module.css";
 
 export default function Home() {
   const [bootLoading, setBootLoading] = useState(true);
@@ -41,24 +43,17 @@ export default function Home() {
         <Overlay />
       </div>
 
-      {/* Main Content Area */}
-      <div className="relative z-20">
-        <div id="about">
-          <About />
-        </div>
-        
-        <TimelineDemo />
-
+      <div className={styles.portfolio}>
+        <div className={styles.navShade} aria-hidden="true" />
+        <About />
+        <Experience />
         <Projects />
-
-        <TechMarquee />
-
         <Skills />
-        
-        <Contact />
+        <div className={styles.closing}>
+          <Contact />
+          <Footer />
+        </div>
       </div>
-
-      <Footer />
       <BackToTop />
     </main>
   );
