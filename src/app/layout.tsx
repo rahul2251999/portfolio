@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import CustomCursor from "@/components/CustomCursor";
@@ -7,27 +7,26 @@ import SmoothScroll from "@/components/SmoothScroll";
 
 const inter = Inter({ subsets: ["latin"] });
 
+export const viewport: Viewport = { themeColor: "#000000" };
+const description = "Rahul Podugu is a Boston-based software engineer at Amazon building distributed systems and AI agents for incident response.";
+const icon = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.svg`;
+
 export const metadata: Metadata = {
   title: "Rahul Podugu — Software & AI Engineer",
-  description: "Backend & distributed systems engineer. Payment rails, AI analytics, and calm architectures.",
-  themeColor: "#000000",
+  description,
   openGraph: {
     type: "website",
     url: "https://rahul2251999.github.io/portfolio",
     title: "Rahul Podugu — Software & AI Engineer",
-    description: "Backend & distributed systems engineer. Payment rails, AI analytics, and calm architectures.",
+    description,
     siteName: "Rahul Podugu Portfolio",
   },
   twitter: {
     card: "summary_large_image",
     title: "Rahul Podugu — Software & AI Engineer",
-    description: "Backend & distributed systems engineer. Payment rails, AI analytics, and calm architectures.",
+    description,
   },
-  icons: {
-    icon: "/rp-logo.png",
-    shortcut: "/rp-logo.png",
-    apple: "/rp-logo.png",
-  },
+  icons: { icon, shortcut: icon },
 };
 
 export default function RootLayout({

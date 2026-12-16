@@ -7,8 +7,12 @@ export function Logo() {
   const { scrollY } = useScroll();
   const [isExpanded, setIsExpanded] = useState(false);
 
+  const [overPaper, setOverPaper] = useState(false);
+
   useMotionValueEvent(scrollY, "change", (latest) => {
     const threshold = typeof window !== "undefined" ? window.innerHeight * 4.5 : 4000;
+    // Keep the wordmark readable once the light section reaches it.
+    setOverPaper(latest > threshold && (document.getElementById("about")?.getBoundingClientRect().top ?? Infinity) <= 54);
     if (latest > threshold) {
       if (!isExpanded) setIsExpanded(true);
     } else {
@@ -19,6 +23,7 @@ export function Logo() {
   return (
     <motion.div
       className="fixed top-8 left-8 md:top-10 md:left-12 z-[60]"
+      style={overPaper ? { mixBlendMode: "difference" } : undefined}
       initial={{ opacity: 0, y: -10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 2.2 }}

@@ -1,30 +1,97 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { GlowingEffectDemo } from "./ui/glowing-effect-demo";
+import { useRef } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { githubUrl, Rule, Reveal, useReadingIndex } from "./PortfolioSection";
+import styles from "./portfolio.module.css";
+
+const projects = [
+  {
+    name: "FinSight AI",
+    category: "Financial AI",
+    repo: "FinSight-AI",
+    description: "A prototype that answers payment compliance questions using regulatory documents and explains how it scores merchant risk.",
+    tools: ["FastAPI", "OpenSearch", "SageMaker"],
+  },
+  {
+    name: "Secure P2P File System",
+    category: "Distributed storage",
+    repo: "Peer-to-Peer-Secured-File-System",
+    description: "An encrypted file system that stores copies across peers. When a copy goes missing, a healthy peer restores it automatically.",
+    tools: ["Java", "MongoDB", "RSA / AES"],
+  },
+  {
+    name: "Distributed Cache",
+    category: "Infrastructure",
+    repo: "Distributed-Cache-System",
+    description: "A Redis cluster that uses consistent hashing to distribute data. Replicas take over when a node fails.",
+    tools: ["Spring Boot", "Redis", "CloudWatch"],
+  },
+  {
+    name: "AI Support Chatbot",
+    category: "Conversational AI",
+    repo: "AI-Powered-Customer-Support-Chatbot",
+    description: "A shopping assistant that tracks orders, answers return questions and hands the conversation to a person when it needs help.",
+    tools: ["Python", "Flask", "Azure AI"],
+  },
+];
+
+function Project({ index }: { index: number }) {
+  const { name, category, description, tools, repo } = projects[index];
+  const paper = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: paper, offset: ["start end", "start start"] });
+  const rotate = useTransform(scrollYProgress, [0, .78], [index % 2 ? 2.8 : -2.8, 0]);
+  const y = useTransform(scrollYProgress, [0, .74], [52, 0]);
+  const scale = useTransform(scrollYProgress, [0, .7], [.915, 1]);
+  return (
+    <article ref={paper} className={styles.project}>
+      <motion.a href={`${githubUrl}/${repo}`} target="_blank" rel="noopener noreferrer"
+        style={reduced ? undefined : { y, rotate, scale }}
+        aria-label={`View ${name} on GitHub`}>
+        <div className={styles.coverTop}>
+          <span>{category}</span>
+          <span className={styles.openProject}>GitHub <ArrowUpRight strokeWidth={1.6} size={21} aria-hidden="true" /></span>
+        </div>
+        <h3>{name}</h3>
+        <div className={styles.coverBottom}>
+          <p>{description}</p>
+          <ul className={styles.tools}>
+            {tools.map(tool => <li key={tool}>{tool}</li>)}
+          </ul>
+        </div>
+      </motion.a>
+    </article>
+  );
+}
 
 export default function Projects() {
-  return (
-    <section className="relative z-20 bg-pure-black py-32 md:py-48 px-6 md:px-12" id="projects">
-      <div className="max-w-[90rem] mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          viewport={{ once: true }}
-          className="mb-24 md:mb-32 flex flex-col items-start"
-        >
-          <span className="text-xs uppercase tracking-[0.4em] text-accent-gray font-medium">Recent Builds</span>
-          <h2 className="mt-6 text-5xl md:text-7xl font-bold text-accent-white tracking-tight leading-[1.05]">
-            Systems I&apos;m excited <br className="hidden md:block" /> to have shipped.
-          </h2>
-          <p className="mt-6 max-w-2xl text-lg md:text-xl font-light text-accent-gray leading-relaxed">
-            Distributed rails, real-time engines, and AI copilots that keep teams calm when the load spikes.
-          </p>
-          <div className="mt-12 h-[1px] w-16 bg-white/20" />
-        </motion.div>
+  const { list, index } = useReadingIndex();
+  const reduced = useReducedMotion();
 
-        <GlowingEffectDemo />
+  return (
+    <section id="projects" aria-labelledby="projects-heading" className={styles.section}>
+      <Rule />
+      <div className={styles.gallery}>
+        <header className={styles.galleryIntro}>
+          <h2 className={styles.heading} id="projects-heading"><Reveal>Selected projects</Reveal></h2>
+          <a href={githubUrl + "?tab=repositories"} className={styles.link} target="_blank" rel="noopener noreferrer">
+            All repositories <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+          <div aria-hidden="true" className={styles.counter}>
+            <div className={styles.roll}>
+              <motion.div initial={false} animate={{ y: `-${index * 100 / projects.length}%` }}
+                transition={{ duration: reduced ? 0 : .52, ease: [.25, .9, .22, 1] }}>
+                {projects.map(({ repo }, i) => <span key={repo}>0{i + 1}</span>)}
+              </motion.div>
+            </div>
+            <span> / 0{projects.length}</span>
+          </div>
+        </header>
+        <div className={styles.stack} ref={list}>
+          {projects.map(({ repo }, i) => <Project key={repo} index={i} />)}
+        </div>
       </div>
     </section>
   );

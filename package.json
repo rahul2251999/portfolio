@@ -11,6 +11,8 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@radix-ui/react-slot": "^1.2.3",
     "@splinetool/react-spline": "^2.2.0",
     "@splinetool/runtime": "^1.0.0",

@@ -1,121 +1,73 @@
 "use client";
 
-import { useRef, useState, useCallback } from "react";
-import { motion } from "framer-motion";
-import { AnimatedDownload } from "./ui/animated-download";
-import { cn } from "@/lib/utils";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, ArrowDownRight } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { Reveal, resumeUrl } from "./PortfolioSection";
+import styles from "./portfolio.module.css";
 
-const NARRATIVE = `I am drawn to messy systems, not for the chaos, but for the chance to trace the signal inside the noise. Today, I steward platforms that run around the clock, stringing together architectures that keep trust intact even under extreme stress. Building calm for the people who rely on it.`;
-
-function GlowingBentoCard({ children, className, delay = 0 }: { children: React.ReactNode, className?: string, delay?: number }) {
+function BostonTime() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const clock = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/New_York", hour: "numeric", minute: "2-digit", second: "2-digit",
+    });
+    const update = () => setTime(clock.format(new Date()));
+    update();
+    const timer = window.setInterval(update, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const [hours, minutes, seconds] = time.split(/\D+/).map(Number);
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.8, delay, ease: [0.16, 1, 0.3, 1] }}
-      className={cn(
-        "group relative overflow-hidden rounded-[2rem] border border-white/[0.05] bg-[#050505] p-8 md:p-12 transition-colors duration-500 hover:border-white/[0.1] hover:bg-[#0a0a0a]",
-        className
-      )}
-    >
-      {/* Subtle radial gradient that tracks hover could go here, for now a static glow */}
-      <div className="absolute -inset-px bg-gradient-to-br from-white/[0.08] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100 pointer-events-none" />
-      <div className="relative z-10 h-full flex flex-col justify-between">
-        {children}
-      </div>
-    </motion.div>
+    <div className={styles.location}>
+      <span aria-hidden="true" className={styles.clock}>
+        {time && <>
+          <i style={{ transform: `rotate(${hours * 30 + minutes / 2}deg)` }} />
+          <i style={{ transform: `rotate(${minutes * 6}deg)` }} />
+          <i style={{ transform: `rotate(${seconds * 6}deg)` }} />
+        </>}
+      </span>
+      <div>Boston, MA<time>{time.replace(/:\d\d(?=\s)/, "")}</time></div>
+    </div>
   );
 }
 
 export function About() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isDownloading, setIsDownloading] = useState(false);
-
-  const handleStartDownload = useCallback(() => {
-    if (isDownloading) return;
-    setIsDownloading(true);
-  }, [isDownloading]);
-
-  const handleAnimationComplete = useCallback(() => {
-    setIsDownloading(false);
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
-    const resumeUrl = `${basePath}/Resume.pdf`.replace(/\/\/+/g, '/');
-    const a = document.createElement('a');
-    a.href = resumeUrl;
-    a.download = 'Rahul_Podugu_Resume.pdf';
-    a.rel = 'noopener noreferrer';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  }, []);
+  const title = useRef<HTMLHeadingElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: title, offset: ["start end", "end start"] });
+  const left = useTransform(scrollYProgress, [0, .4, .75, 1], ["-38%", "0%", "0%", "-22%"]);
+  const right = useTransform(scrollYProgress, [0, .4, .75, 1], ["42%", "0%", "0%", "20%"]);
+  const pathLength = useTransform(scrollYProgress, [.28, .64], [0, 1]);
 
   return (
-    <section ref={containerRef} className="relative z-20 bg-[#000000] py-32 md:py-48" id="about">
-      <div className="mx-auto max-w-[90rem] px-6 md:px-12 w-full">
-        
-        {/* Minimal Section Header */}
-        <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-16 md:mb-24 flex items-center gap-4"
-        >
-          <span className="text-[10px] uppercase tracking-[0.4em] text-accent-gray">01. Identity</span>
-          <div className="h-[1px] w-12 bg-white/10" />
-        </motion.div>
-
-        {/* Bento Grid Architecture */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 auto-rows-min">
-          
-          {/* Main Narrative Card */}
-          <GlowingBentoCard className="md:col-span-8 md:row-span-2" delay={0.1}>
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-[0.2em] text-accent-gray/60 mb-8">
-                The Philosophy
-              </h3>
-              <p className="text-2xl md:text-4xl lg:text-[2.75rem] font-bold text-accent-white/90 leading-[1.3] md:leading-[1.2] tracking-tight">
-                {NARRATIVE}
-              </p>
-            </div>
-          </GlowingBentoCard>
-
-          {/* Metric 1 */}
-          <GlowingBentoCard className="md:col-span-4" delay={0.2}>
-            <div className="flex flex-col h-full justify-center">
-              <span className="text-6xl md:text-7xl font-bold tracking-tighter text-white mb-2">02<span className="text-accent-gray/40">+</span></span>
-              <span className="text-xs uppercase tracking-[0.2em] text-accent-gray/60 font-bold">Years Engineering</span>
-            </div>
-          </GlowingBentoCard>
-
-          {/* Download Action Card */}
-          <GlowingBentoCard className="md:col-span-4 bg-white/[0.02] border-white/[0.1] hover:bg-white/[0.04]" delay={0.3}>
-            <div className="flex flex-col h-full justify-between gap-8 relative">
-              <span className="text-xs uppercase tracking-[0.2em] text-accent-gray/60 font-bold">
-                Documentation
-              </span>
-              
-              <div className="w-full flex justify-center py-4">
-                <button
-                  onClick={handleStartDownload}
-                  disabled={isDownloading}
-                  className="group relative flex h-24 w-full items-center justify-center rounded-2xl border border-white/20 bg-transparent transition-all duration-500 hover:border-white focus:outline-none overflow-hidden"
-                >
-                  <div className="absolute inset-0 bg-white scale-y-0 transition-transform duration-500 ease-[0.16,1,0.3,1] group-hover:scale-y-100 origin-bottom" />
-                  <span className="relative z-10 text-[11px] tracking-[0.3em] uppercase font-bold text-accent-white transition-colors duration-500 group-hover:text-black">
-                    {isDownloading ? "Preparing..." : "Get Resume"}
-                  </span>
-                </button>
-              </div>
-
-              {/* The existing animated download bar below */}
-              <div className="absolute bottom-0 left-0 right-0 h-1">
-                <AnimatedDownload isAnimating={isDownloading} onAnimationComplete={handleAnimationComplete} width="100%" />
-              </div>
-            </div>
-          </GlowingBentoCard>
-
+    <section id="about" aria-labelledby="about-heading" className={styles.introduction}>
+      <div className={styles.greeting}>
+        <h2 className={styles.intro} id="about-heading" ref={title}>
+          <motion.span style={reduced ? undefined : { x: left }}>Hi, I’m</motion.span>{" "}
+          <motion.span style={reduced ? undefined : { x: right }}>
+            Rahul.
+            <svg className={styles.underline} viewBox="0 0 392 46" aria-hidden="true" fill="none">
+              <motion.path d="M4 37C82 12 252 2 380 7C394 8 382 11 371 12C311 17 203 27 158 42"
+                stroke="currentColor" strokeWidth="4" strokeLinecap="round"
+                style={reduced ? undefined : { pathLength }} />
+            </svg>
+          </motion.span>
+        </h2>
+      </div>
+      <div className={styles.introBottom}>
+        <BostonTime />
+        <div className={styles.bio}>
+          <p><Reveal>I work on backend systems and AI agents at Amazon. I also write C++ for computer vision on edge devices.</Reveal></p>
+          <p><Reveal>I live in Boston. Before Amazon, I worked on payment processing and healthcare software and earned my master’s in computer science at UMBC.</Reveal></p>
+        </div>
+        <div className={styles.actions}>
+          <a href={resumeUrl} download="Rahul_Podugu_Resume.pdf" className={styles.link}>
+            Download résumé <ArrowDown size={16} aria-hidden="true" />
+          </a>
+          <a href="#contact" className={styles.link}>
+            Get in touch <ArrowDownRight size={16} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </section>
